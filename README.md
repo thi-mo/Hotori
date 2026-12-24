@@ -4,7 +4,6 @@
 
 Muse Glimmer 1.5 を RTX 4090 で動かす Windows アプリです（llama.cpp + 日本語チャット画面）。
 
-> **注意:** Windows と GPU の実機では未テストです。
 
 ## 動作環境
 - Windows（64bit）、Microsoft Edge
