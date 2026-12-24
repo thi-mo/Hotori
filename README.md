@@ -1,6 +1,7 @@
 # Hotori
 
 > **非公式アプリです。** Meta の公式製品ではなく、Meta による承認や支援は受けていません。「Muse Glimmer」は Meta のモデルです。
+
 ![Hotori のチャット画面](docs/screenshot.png)
 Muse Glimmer 1.5 を RTX 4090 で動かす Windows アプリです（llama.cpp + 日本語チャット画面）。
 
