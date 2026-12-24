@@ -1,0 +1,11 @@
+# build artifacts
+llama.cpp/
+dist/
+Output/
+*.log
+*.zip
+
+# models and secrets
+*.gguf
+*.part
+api-key.txt

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Hotori</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'><rect x='32' y='32' width='960' height='960' rx='230' fill='%231e2452'/><path d='M302 400a210 210 0 0 1 420 0z' fill='%23ffd68c'/><path stroke='%2396c8ff' stroke-width='64' stroke-linecap='round' d='M232 492H792M332 622H728M422 752H568'/></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:#f8f9fc;--side:#eceef5;--card:#fff;--ink:#1c2030;--sub:#646b80;--line:#d9dce8;--acc:#4650d8;--code:#eef0f7}
+@media(prefers-color-scheme:dark){:root{--bg:#171a24;--side:#11141d;--card:#212533;--ink:#e6e8f2;--sub:#969db3;--line:#30364a;--acc:#929bff;--code:#10131b}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--ink);font:15px/1.75 "Yu Gothic UI","Meiryo",sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+aside{width:250px;background:var(--side);display:flex;flex-direction:column;gap:10px;padding:14px;flex:none}
+aside h1{margin:0 4px 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.mark{width:24px;height:24px;background:url("data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27><rect x=%2732%27 y=%2732%27 width=%27960%27 height=%27960%27 rx=%27230%27 fill=%27%231e2452%27/><path d=%27M302 400a210 210 0 0 1 420 0z%27 fill=%27%23ffd68c%27/><path stroke=%27%2396c8ff%27 stroke-width=%2764%27 stroke-linecap=%27round%27 d=%27M232 492H792M332 622H728M422 752H568%27/></svg>") center/contain}
+#list{overflow:auto;flex:1}
+.item{display:flex;border-radius:8px}
+.item.on{background:var(--card)}
+.item button{background:none;border:0;text-align:left}
+.item .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item .x{color:var(--sub)}
+section{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 18px;color:var(--sub);font-size:13px}
+#status{margin-right:auto}
+main{flex:1;overflow:auto;padding:0 20px}
+.wrap{max-width:760px;margin:0 auto;width:100%}
+.empty{margin-top:22vh;text-align:center;color:var(--sub)}
+.empty b{display:block;font-size:26px;color:var(--ink)}
+.msg{margin:22px 0;overflow-wrap:anywhere}
+.user{margin-left:auto;width:fit-content;max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 16px;white-space:pre-wrap}
+.msg p{margin:.6em 0}
+.msg img{display:block;max-height:200px;border-radius:8px}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:.9em;background:var(--code);border-radius:4px;padding:1px 5px}
+.block{background:var(--code);border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.block div{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 4px 14px;color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)}
+pre{margin:0;padding:12px 14px;overflow:auto;line-height:1.55}
+pre code{padding:0}
+table{border-collapse:collapse;display:block;overflow:auto}
+td{border:1px solid var(--line);padding:4px 10px}
+details{color:var(--sub);font-size:13px;white-space:pre-wrap}
+.meta{color:var(--sub);font-size:12px;display:flex;gap:10px;align-items:center}
+footer{padding:8px 20px 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+.box:focus-within{border-color:var(--acc)}
+textarea{width:100%;border:0;background:none;resize:none;outline:0;max-height:220px}
+.row{display:flex;gap:8px;align-items:center}
+#name{flex:1;font-size:12px;color:var(--sub)}
+#send{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:700px){aside{display:none}}
+</style></head><body>
+<aside><h1><span class="mark"></span>Hotori</h1><button id="new">新しい会話</button><nav id="list"></nav></aside>
+<section>
+<header><span id="status">接続を確認中…</span><label>思考の深さ <select id="effort"><option value="low">浅い</option><option value="medium" selected>普通</option><option value="high">深い</option><option value="xhigh">最大</option></select></label></header>
+<main id="main"><div class="wrap" id="log"></div></main>
+<footer><div class="wrap box">
+<textarea id="text" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea>
+<div class="row"><button id="attach">画像を添付</button><input type="file" id="file" accept="image/png,image/jpeg" hidden><span id="name">Shift+Enterで改行</span><button id="send">送信</button></div>
+</div></footer>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const fromUrl = new URLSearchParams(location.hash.slice(1)).get("key");
+if (fromUrl) { sessionStorage.setItem("key", fromUrl); history.replaceState(null, "", "/"); }
+const auth = {"Authorization":"Bearer " + (sessionStorage.getItem("key") || "")};
+let chats = [], cur = null, ctrl = null, image = null, vision = false;
+try { chats = JSON.parse(localStorage.getItem("chats")) || []; } catch {}
+
+// 画像データは容量が大きいので保存しない
+function save(){
+  try { localStorage.setItem("chats", JSON.stringify(chats, (k, v) => k === "image" ? undefined : v)); }
+  catch { $("status").textContent = "履歴を保存できません。古い会話を削除してください。"; }
+}
+// 文字列はすべてtextContentで入れる（HTMLとして解釈させない）
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function copyButton(text){
+  const b = el("button", "", "コピー");
+  b.onclick = async () => { await navigator.clipboard.writeText(text); b.textContent = "コピーしました"; setTimeout(() => b.textContent = "コピー", 1500); };
+  return b;
+}
+function inline(parent, text){
+  for (const part of text.split(/(`[^`]+`|\*\*[^*]+\*\*)/)) {
+    if (/^`.+`$/.test(part)) parent.append(el("code", "", part.slice(1, -1)));
+    else if (/^\*\*.+\*\*$/.test(part)) parent.append(el("strong", "", part.slice(2, -2)));
+    else if (part) parent.append(part);
+  }
+}
+function markdown(root, src){
+  const lines = src.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if ((m = line.match(/^\s*```(.*)/))) {
+      const code = [];
+      while (++i < lines.length && !/^\s*```\s*$/.test(lines[i])) code.push(lines[i]);
+      const box = el("div", "block"), head = el("div"), pre = el("pre");
+      head.append(el("span", "", m[1] || "コード"), copyButton(code.join("\n")));
+      pre.append(el("code", "", code.join("\n")));
+      box.append(head, pre); root.append(box);
+    } else if (/^\s*\|.*\|\s*$/.test(line)) {
+      const table = el("table");
+      for (; i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i]); i++) {
+        if (/^[\s|:-]+$/.test(lines[i])) continue;
+        const tr = el("tr");
+        for (const c of lines[i].trim().slice(1, -1).split("|")) { const td = el("td"); inline(td, c.trim()); tr.append(td); }
+        table.append(tr);
+      }
+      i--; root.append(table);
+    } else if (line.trim()) {
+      let tag = "p", text = line;
+      if ((m = line.match(/^(#{1,4})\s+(.*)/))) { tag = "h" + (m[1].length + 1); text = m[2]; }
+      else if ((m = line.match(/^\s*[-*]\s+(.*)/))) text = "• " + m[1];
+      const e = el(tag); inline(e, text); root.append(e);
+    }
+  }
+}
+function view(msg){
+  const d = el("div", "msg " + msg.role);
+  if (msg.role === "user") {
+    if (msg.image) { const im = el("img"); im.src = msg.image; im.alt = "添付画像"; d.append(im); }
+    d.append(msg.text);
+    return d;
+  }
+  if (msg.think) { const t = el("details"); t.open = !!msg.open; t.append(el("summary", "", "考えた内容"), msg.think); d.append(t); }
+  markdown(d, msg.text);
+  if (msg.done) { const meta = el("div", "meta"); meta.append(copyButton(msg.text), msg.speed ? msg.speed.toFixed(1) + " トークン/秒" : ""); d.append(meta); }
+  else if (!msg.text) d.append(el("p", "meta", "考えています…"));
+  return d;
+}
+function render(){
+  $("log").replaceChildren(...(cur ? cur.messages.map(view) : []));
+  if (!cur) { const e = el("div", "empty"); e.append(el("b", "", "何から始めますか？"), "会話はこのPCの中だけで処理されます。"); $("log").append(e); }
+  $("list").replaceChildren(...chats.map(c => {
+    const row = el("div", "item" + (c === cur ? " on" : "")), t = el("button", "t", c.title), x = el("button", "x", "×");
+    t.onclick = () => { ctrl?.abort(); cur = c; render(); };
+    x.title = "削除"; x.setAttribute("aria-label", "削除");
+    x.onclick = () => { if (x.textContent === "×") { x.textContent = "削除する"; return; }
+      ctrl?.abort(); chats = chats.filter(o => o !== c); if (cur === c) cur = null; save(); render(); };
+    row.append(t, x); return row;
+  }));
+  $("send").textContent = ctrl ? "停止" : "送信";
+}
+function setImage(file){
+  if (!vision || !file || !/^image\/(png|jpeg)$/.test(file.type)) return;
+  const r = new FileReader();
+  r.onload = () => { image = r.result; $("name").textContent = "添付: " + (file.name || "貼り付けた画像"); };
+  r.readAsDataURL(file);
+}
+const toApi = m => ({role: m.role, content: m.image ? [{type:"text", text:m.text}, {type:"image_url", image_url:{url:m.image}}] : m.text});
+async function send(){
+  const text = $("text").value.trim();
+  if (!text || ctrl) return;
+  if (!cur) { cur = {title: text.slice(0, 30), messages: []}; chats.unshift(cur); }
+  const chat = cur, mine = {role:"user", text, image}, reply = {role:"assistant", text:"", think:""};
+  const messages = [{role:"system", content:"特に指定がなければ日本語で回答してください。"}, ...chat.messages.filter(m => m.text).map(toApi), toApi(mine)];
+  chat.messages.push(mine, reply);
+  image = null; $("text").value = ""; $("text").style.height = ""; $("name").textContent = "Shift+Enterで改行";
+  const c = ctrl = new AbortController();
+  save(); render(); $("main").scrollTop = 1e9;
+  let node = $("log").lastChild, queued = false;
+  const paint = () => {
+    queued = false;
+    if (cur !== chat || !node.isConnected) return;
+    const m = $("main"), bottom = m.scrollHeight - m.scrollTop - m.clientHeight < 80;
+    reply.open = node.querySelector("details")?.open;
+    const next = view(reply); node.replaceWith(next); node = next;
+    if (bottom) m.scrollTop = 1e9;
+  };
+  try {
+    const res = await fetch("/v1/chat/completions", {method:"POST", signal:c.signal, headers:{...auth, "Content-Type":"application/json"},
+      body: JSON.stringify({messages, stream:true, chat_template_kwargs:{reasoning_effort:$("effort").value}})});
+    if (res.status === 401) throw new Error("APIキーが違います。ショートカットから起動し直してください。");
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      const lines = (buf + value).split("\n"); buf = lines.pop();
+      for (const l of lines) {
+        if (!l.startsWith("data: ") || l.startsWith("data: [DONE]")) continue;
+        const j = JSON.parse(l.slice(6)), delta = j.choices?.[0]?.delta || {};
+        if (j.error) throw new Error(j.error.message);
+        reply.text += delta.content || ""; reply.think += delta.reasoning_content || "";
+        if (j.timings) reply.speed = j.timings.predicted_per_second;
+        if (!queued) { queued = true; requestAnimationFrame(paint); }
+      }
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") reply.text += "\n\n回答を取得できませんでした: " + e.message;
+  }
+  if (!reply.text) reply.text = "（回答を中止しました）";
+  reply.done = true; if (ctrl === c) ctrl = null;
+  save(); paint(); $("send").textContent = "送信";
+}
+$("send").onclick = () => ctrl ? ctrl.abort() : send();
+$("new").onclick = () => { ctrl?.abort(); cur = null; render(); $("text").focus(); };
+$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$("text").oninput = e => { e.target.style.height = ""; e.target.style.height = e.target.scrollHeight + "px"; };
+$("text").onpaste = e => setImage(e.clipboardData.files[0]);
+$("attach").onclick = () => vision ? $("file").click() : $("name").textContent = "画像の添付は「Hotori (Vision)」で起動すると使えます";
+$("file").onchange = () => { setImage($("file").files[0]); $("file").value = ""; };
+document.ondragover = e => e.preventDefault();
+document.ondrop = e => { e.preventDefault(); setImage(e.dataTransfer.files[0]); };
+async function check(){
+  try {
+    const r = await fetch("/props", {headers:auth});
+    if (r.status === 401) { $("status").textContent = "APIキーが違います。起動し直してください。"; return; }
+    if (!r.ok) throw 0;
+    vision = !!(await r.json()).modalities?.vision;
+    $("status").textContent = vision ? "準備完了（画像入力できます）" : "準備完了";
+  } catch { $("status").textContent = "サーバーに接続できません"; }
+}
+render(); check(); setInterval(() => ctrl || check(), 15000);
+</script></body></html>
